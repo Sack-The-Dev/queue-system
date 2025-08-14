@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ອອກບັດຄິວ</title>
+<link href="https://fonts.googleapis.com/css2?family=Phetsarath&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Phetsarath', sans-serif; text-align:center; padding:20px; background:#f0f4f8; }
+input, button { font-size:16px; padding:8px; margin:5px; border-radius:5px; }
+button { cursor:pointer; border:none; border-radius:5px; }
+#ticketPreview { border:2px solid #007bff; border-radius:10px; width:220px; height:220px; margin:20px auto; padding:10px; text-align:center; background:#fff; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+#ticketPreview img { width:60px; height:60px; object-fit:contain; display:block; margin:5px auto; border-radius:50%; border:1px solid #ccc; }
+#ticketPreview h1 { font-size:16px; margin:5px 0; color:#007bff; }
+#queueNumber { font-size:48px; font-weight:bold; color:#333; margin:10px 0; }
+#queueDateTime { font-size:12px; color:#555; }
+#shopLogoDisplay { width:60px; height:60px; object-fit:contain; border-radius:50%; border:1px solid #ccc; display:block; margin:auto; }
+button.save { background:#007bff; color:white; }
+button.print { background:#27ae60; color:white; }
+</style>
+</head>
+<body>
+
+<h2>ຕັ້ງຄ່າຮ້ານ</h2>
+<input type="text" id="shopNameInput" placeholder="ຊື່ຮ້ານ">
+<input type="file" id="shopLogoInput" accept="image/*">
+<button id="saveShop" class="save">ບັນທຶກ</button>
+
+<img id="shopLogoDisplay" src="" alt="Logo">
+<h1 id="shopNameDisplay"></h1>
+
+<div>
+    <button id="printQueue" class="print">ພິມບັດຄິວ</button>
+</div>
+
+<div id="ticketPreview"></div>
+
+<script>
+// โหลดชื่อร้านและโลโก้จาก localStorage
+const shopNameStored = localStorage.getItem('shopName') || '';
+const shopLogoStored = localStorage.getItem('shopLogo') || '';
+document.getElementById('shopNameDisplay').innerText = shopNameStored;
+document.getElementById('shopLogoDisplay').src = shopLogoStored;
+document.getElementById('shopNameInput').value = shopNameStored;
+
+let currentQueue = parseInt(localStorage.getItem('currentQueue')) || 0;
+let totalIssued = parseInt(localStorage.getItem('totalIssued')) || 0;
+
+const ticketPreview = document.getElementById('ticketPreview');
+const printBtn = document.getElementById('printQueue');
+
+function updateTicketPreview(){
+    const shopName = localStorage.getItem('shopName') || 'ຮ້ານຂອງທ່ານ';
+    const shopLogo = localStorage.getItem('shopLogo') || '';
+    const now = new Date();
+    const formattedDateTime = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+    ticketPreview.innerHTML = `
+        <img src="${shopLogo}" alt="Logo">
+        <h1>${shopName}</h1>
+        <div id="queueNumber">Q${currentQueue.toString().padStart(3,'0')}</div>
+        <div id="queueDateTime">${formattedDateTime}</div>
+    `;
+}
+
+// บันทึกสถิติเรียลไทม์
+function recordQueueStatCalled() {
+    const today = new Date();
+    const dateKey = `${today.getFullYear()}-${(today.getMonth()+1).toString().padStart(2,'0')}-${today.getDate().toString().padStart(2,'0')}`;
+    let stats = JSON.parse(localStorage.getItem('queueStats') || '{}');
+    if(!stats[dateKey]) stats[dateKey] = {called:0, served:0};
+    stats[dateKey].called++;
+    localStorage.setItem('queueStats', JSON.stringify(stats));
+}
+
+document.getElementById('saveShop').addEventListener('click', ()=>{
+    const name = document.getElementById('shopNameInput').value;
+    const file = document.getElementById('shopLogoInput').files[0];
+
+    if(name){
+        localStorage.setItem('shopName', name);
+        document.getElementById('shopNameDisplay').innerText = name;
+        updateTicketPreview();
+    }
+
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+            localStorage.setItem('shopLogo', e.target.result);
+            document.getElementById('shopLogoDisplay').src = e.target.result;
+            updateTicketPreview();
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+printBtn.addEventListener('click', ()=>{
+    currentQueue++;
+    totalIssued++;
+    localStorage.setItem('currentQueue', currentQueue);
+    localStorage.setItem('totalIssued', totalIssued);
+
+    updateTicketPreview();
+    recordQueueStatCalled();
+
+    const ticketContent = ticketPreview.innerHTML;
+    const win = window.open('', '', 'width=220,height=220');
+    win.document.write(`
+        <html><head><title>Print</title><style>
+            body{margin:0;padding:0;}
+            #ticketPreview{width:220px;height:220px;text-align:center;font-family:Arial,sans-serif;}
+            #ticketPreview img{width:60px;height:60px;margin:5px auto;border-radius:50%;border:1px solid #ccc;}
+            #ticketPreview h1{font-size:16px;margin:5px 0;color:#007bff;}
+            #queueNumber{font-size:48px;font-weight:bold;color:#333;margin:10px 0;}
+            #queueDateTime{font-size:12px;color:#555;}
+        </style></head><body>
+        <div id="ticketPreview">${ticketContent}</div>
+        </body></html>
+    `);
+    win.document.close(); win.focus(); win.print(); win.close();
+});
+
+updateTicketPreview();
+</script>
+</body>
+</html>

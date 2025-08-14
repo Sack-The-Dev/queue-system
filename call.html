@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<title>ເອີ້ນຄິວ</title>
+<link href="https://fonts.googleapis.com/css2?family=Phetsarath&display=swap" rel="stylesheet">
+<style>
+body { font-family:'Phetsarath', sans-serif; text-align:center; padding:20px; background:#f0f4f8; }
+#queueNumber { font-size:100px; font-weight:bold; color:#e74c3c; margin:30px 0; }
+button { font-size:20px; padding:10px 20px; margin:5px; border:none; border-radius:8px; cursor:pointer; }
+.next { background:#27ae60; color:white; }
+.toggle-sound { background:#3498db; color:white; }
+.reset { background:#e67e22; color:white; }
+#shopLogo { width:60px; height:60px; object-fit:contain; border-radius:50%; border:1px solid #ccc; display:block; margin:auto; }
+h1 { margin:10px 0; color:#007bff; }
+</style>
+</head>
+<body>
+
+<h1 id="shopName"></h1>
+<img id="shopLogo" src="">
+<div id="queueNumber">0</div>
+
+<button class="next" onclick="nextQueue()">ເອີ້ນຄິວຕໍ່ໄປ</button>
+<button class="toggle-sound" onclick="toggleSound()">🔊 ເປີດ/ປິດສຽງ</button>
+<button class="reset" onclick="resetQueue()">ຣີເຊັດ</button>
+
+<audio id="callSound" src="call.mp3"></audio>
+
+<script>
+let currentQueue = parseInt(localStorage.getItem('currentQueue') || 0);
+let totalIssued = parseInt(localStorage.getItem('totalIssued') || 0);
+let soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
+
+const queueDisplay = document.getElementById('queueNumber');
+queueDisplay.textContent = currentQueue;
+
+// โหลดชื่อร้านและโลโก้
+document.getElementById('shopName').innerText = localStorage.getItem('shopName') || 'ຮ້ານຂອງທ່ານ';
+document.getElementById('shopLogo').src = localStorage.getItem('shopLogo') || '';
+
+function nextQueue() {
+    totalIssued = parseInt(localStorage.getItem('totalIssued') || 0);
+    if(currentQueue < totalIssued){
+        currentQueue++;
+        localStorage.setItem('currentQueue', currentQueue);
+        queueDisplay.textContent = currentQueue;
+        if(soundEnabled) document.getElementById('callSound').play();
+    } else {
+        alert('❌ ບໍ່ມີຄິວໃໝ່ໃຫ້ເອີ້ນ');
+    }
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('soundEnabled', soundEnabled);
+    alert(soundEnabled ? '✅ ເປີດສຽງ' : '🔇 ປິດສຽງ');
+}
+
+function resetQueue() {
+    if(confirm('⚠ ຢືນຢັນຣີເຊັດ?')){
+        currentQueue = 0;
+        localStorage.setItem('currentQueue', 0);
+        queueDisplay.textContent = 0;
+    }
+}
+</script>
+
+</body>
+</html>

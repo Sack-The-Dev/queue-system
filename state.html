@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<title>ສະຖິຕິບັດຄິວ</title>
+<link href="https://fonts.googleapis.com/css2?family=Phetsarath&display=swap" rel="stylesheet">
+<style>
+body { font-family:'Phetsarath', sans-serif; padding:20px; background:#f0f4f8; }
+table { width:100%; border-collapse:collapse; margin-top:20px; }
+th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+th { background:#007bff; color:white; }
+input { padding:5px; margin:5px; }
+button { padding:5px 10px; margin:5px; cursor:pointer; border-radius:5px; border:none; background:#27ae60; color:white; }
+</style>
+</head>
+<body>
+
+<h1>ສະຖິຕິບັດຄິວ</h1>
+<label>ຈາກ: <input type="date" id="fromDate"></label>
+<label>ເຖິງ: <input type="date" id="toDate"></label>
+<button onclick="showStats()">ແຈ້ງສະຖິຕິ</button>
+
+<table>
+<thead>
+<tr>
+<th>ວັນທີ</th>
+<th>ອອກຄິວ</th>
+<th>ສົ່ງໃຊ້ຄິວ</th>
+</tr>
+</thead>
+<tbody id="statsBody"></tbody>
+</table>
+
+<script>
+function showStats(){
+    const from = new Date(document.getElementById('fromDate').value);
+    const to = new Date(document.getElementById('toDate').value);
+    if(isNaN(from) || isNaN(to)) return alert('ກະລຸນາເລືອກວັນທີເລີ່ມແລະສິ້ນສຸດ');
+
+    const stats = JSON.parse(localStorage.getItem('queueStats') || '{}');
+    const tbody = document.getElementById('statsBody');
+    tbody.innerHTML = '';
+    for(const date in stats){
+        const d = new Date(date);
+        if(d >= from && d <= to){
+            const row = `<tr>
+                <td>${date}</td>
+                <td>${stats[date].called}</td>
+                <td>${stats[date].served}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        }
+    }
+}
+</script>
+
+</body>
+</html>
