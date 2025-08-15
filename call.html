@@ -11,6 +11,7 @@ button { font-size:20px; padding:10px 20px; margin:5px; border:none; border-radi
 .next { background:#27ae60; color:white; }
 .toggle-sound { background:#3498db; color:white; }
 .reset { background:#e67e22; color:white; }
+nav a { margin:0 10px; font-size:18px; text-decoration:none; color:#007bff; }
 #shopLogo { width:60px; height:60px; object-fit:contain; border-radius:50%; border:1px solid #ccc; display:block; margin:auto; }
 h1 { margin:10px 0; color:#007bff; }
 </style>
@@ -25,6 +26,11 @@ h1 { margin:10px 0; color:#007bff; }
 <button class="toggle-sound" onclick="toggleSound()">🔊 ເປີດ/ປິດສຽງ</button>
 <button class="reset" onclick="resetQueue()">ຣີເຊັດ</button>
 
+<nav>
+    <a href="index.html">ໄປໜ້າອອກບັດຄິວ</a>
+    <a href="stats.html">ໄປສະຖິຕິ</a>
+</nav>
+
 <audio id="callSound" src="call.mp3"></audio>
 
 <script>
@@ -35,7 +41,6 @@ let soundEnabled = localStorage.getItem('soundEnabled') !== 'false';
 const queueDisplay = document.getElementById('queueNumber');
 queueDisplay.textContent = currentQueue;
 
-// โหลดชื่อร้านและโลโก้
 document.getElementById('shopName').innerText = localStorage.getItem('shopName') || 'ຮ້ານຂອງທ່ານ';
 document.getElementById('shopLogo').src = localStorage.getItem('shopLogo') || '';
 
@@ -65,6 +70,5 @@ function resetQueue() {
     }
 }
 </script>
-
 </body>
 </html>
